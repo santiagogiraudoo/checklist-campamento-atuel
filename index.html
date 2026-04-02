@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trek Laguna del Atuel — Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1d17;
+    --card: #22261e;
+    --card-border: #333a2a;
+    --text: #e8e4d9;
+    --text-dim: #9a9685;
+    --accent: #c4a24e;
+    --accent-dim: #8a7235;
+    --green: #5a8a4a;
+    --green-dim: #3d5e33;
+    --red: #c45a4e;
+    --blue: #4a7a9a;
+    --orange: #d48a3a;
+    --check-bg: #2a2e22;
+    --check-done: #3d5e33;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 80px 0;
+  }
+  .hero {
+    position: relative;
+    padding: 40px 20px 30px;
+    background: linear-gradient(180deg, #2a3020 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--card-border);
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-conic-gradient(var(--card-border) 0% 25%, transparent 0% 50%) 0 0 / 20px 20px;
+    opacity: 0.15;
+  }
+  .hero h1 {
+    font-family: 'Instrument Serif', serif; font-size: 2.2rem; color: var(--accent); position: relative; letter-spacing: -0.02em;
+  }
+  .hero .subtitle {
+    font-size: 0.85rem; color: var(--text-dim); margin-top: 6px; position: relative; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .hero .route-info {
+    display: flex; justify-content: center; gap: 8px; margin-top: 16px; position: relative; flex-wrap: wrap;
+  }
+  .route-info .tag {
+    display: flex; align-items: center; gap: 6px; font-size: 0.73rem; color: var(--text-dim); background: var(--card); border: 1px solid var(--card-border); padding: 5px 11px; border-radius: 20px;
+  }
+  .route-info .tag strong { color: var(--text); font-weight: 600; }
+
+  /* People chips */
+  .people-bar {
+    display: flex; justify-content: center; gap: 6px; margin-top: 16px; position: relative; flex-wrap: wrap;
+  }
+  .person-chip {
+    display: flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 600;
+    padding: 4px 12px 4px 6px; border-radius: 20px; border: 1px solid; cursor: pointer;
+    transition: all 0.2s; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .person-chip .dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+  }
+  .person-chip.active { opacity: 1; }
+  .person-chip.inactive { opacity: 0.4; }
+
+  .progress-bar {
+    position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--card-border); padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+  }
+  .progress-track { flex: 1; height: 6px; background: var(--check-bg); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--accent)); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+  .progress-text { font-size: 0.75rem; color: var(--text-dim); font-weight: 600; min-width: 42px; text-align: right; }
+
+  .timeline { padding: 24px 16px 8px; }
+  .timeline h2 { font-family: 'Instrument Serif', serif; font-size: 1.3rem; color: var(--accent); margin-bottom: 16px; padding-left: 4px; }
+  .tl-day { margin-bottom: 20px; }
+  .tl-day-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--green); margin-bottom: 8px; padding-left: 28px; }
+  .tl-item { display: flex; gap: 12px; padding: 6px 0; align-items: flex-start; }
+  .tl-time { font-size: 0.75rem; font-weight: 700; color: var(--accent-dim); min-width: 52px; text-align: right; padding-top: 2px; font-variant-numeric: tabular-nums; }
+  .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-top: 5px; flex-shrink: 0; }
+  .tl-dot.optional { background: transparent; border: 2px solid var(--orange); }
+  .tl-text { font-size: 0.82rem; color: var(--text); line-height: 1.45; }
+  .tl-text em { color: var(--text-dim); font-style: normal; font-size: 0.78rem; }
+  .tl-badge { display: inline-block; font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 7px; border-radius: 4px; margin-left: 4px; position: relative; top: -1px; }
+  .tl-badge.km { background: rgba(90,138,74,0.2); color: var(--green); border: 1px solid var(--green-dim); }
+  .tl-badge.opt { background: rgba(212,138,58,0.15); color: var(--orange); border: 1px solid rgba(212,138,58,0.3); }
+
+  .section { padding: 0 16px; margin-top: 24px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .section-header h2 { font-family: 'Instrument Serif', serif; font-size: 1.3rem; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  .section-header h2 .icon { font-size: 1.1rem; }
+  .section-count { font-size: 0.7rem; font-weight: 700; color: var(--text-dim); background: var(--card); border: 1px solid var(--card-border); padding: 2px 10px; border-radius: 10px; }
+  .section-count.done { color: var(--green); border-color: var(--green-dim); }
+  .items { display: flex; flex-direction: column; gap: 4px; }
+  .item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: all 0.2s; user-select: none; }
+  .item:active { transform: scale(0.985); }
+  .item.checked { opacity: 0.5; background: var(--check-done); border-color: var(--green-dim); }
+  .item.checked .item-name { text-decoration: line-through; text-decoration-color: var(--green); }
+  .checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--card-border); background: var(--check-bg); flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; transition: all 0.2s; }
+  .item.checked .checkbox { background: var(--green); border-color: var(--green); }
+  .checkbox svg { width: 14px; height: 14px; opacity: 0; transition: opacity 0.15s; }
+  .item.checked .checkbox svg { opacity: 1; }
+  .item-content { flex: 1; min-width: 0; }
+  .item-name { font-size: 0.85rem; font-weight: 500; line-height: 1.3; }
+  .item-detail { font-size: 0.75rem; color: var(--text-dim); margin-top: 2px; line-height: 1.35; }
+  .item-qty { display: inline-block; font-size: 0.7rem; font-weight: 700; color: var(--accent-dim); background: rgba(196,162,78,0.1); padding: 2px 8px; border-radius: 6px; white-space: nowrap; margin-top: 3px; }
+  .item-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+
+  /* Person assignment badge */
+  .assign-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.03em;
+    padding: 2px 9px; border-radius: 10px; border: 1px dashed var(--card-border);
+    background: transparent; color: var(--text-dim); cursor: pointer;
+    transition: all 0.15s; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .assign-btn:hover { border-color: var(--accent-dim); color: var(--accent); }
+  .assign-btn.assigned { border-style: solid; }
+  .assign-btn .adot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Assignment popup */
+  .assign-popup {
+    position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .assign-popup.show { opacity: 1; pointer-events: auto; }
+  .assign-popup-inner {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+    padding: 20px; width: 280px; max-width: 90vw;
+  }
+  .assign-popup-title { font-size: 0.8rem; color: var(--text-dim); margin-bottom: 12px; text-align: center; }
+  .assign-option {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    cursor: pointer; transition: background 0.15s; border: none; background: none; width: 100%;
+    font-family: inherit; font-size: 0.85rem; font-weight: 500; color: var(--text); text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .assign-option:hover { background: rgba(255,255,255,0.05); }
+  .assign-option .adot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .assign-option.remove { color: var(--text-dim); font-size: 0.78rem; margin-top: 6px; border-top: 1px solid var(--card-border); padding-top: 12px; }
+
+  /* Snack expandable */
+  .snack-trigger { border: 1px solid var(--orange) !important; background: rgba(212,138,58,0.05) !important; }
+  .snack-trigger .item-name { color: var(--orange); }
+  .snack-chevron { color: var(--orange); font-size: 0.8rem; transition: transform 0.25s; margin-top: 3px; flex-shrink: 0; }
+  .snack-chevron.open { transform: rotate(180deg); }
+  .snack-panel { overflow: hidden; max-height: 0; transition: max-height 0.35s ease; }
+  .snack-panel.open { max-height: 800px; }
+  .snack-inner { padding: 6px 0 2px; display: flex; flex-direction: column; gap: 5px; }
+  .snk { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 9px 11px; }
+  .snk-top { display: flex; align-items: center; justify-content: space-between; }
+  .snk-name { font-size: 0.78rem; font-weight: 600; }
+  .snk-v { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 7px; border-radius: 4px; }
+  .snk-v.go { background: rgba(90,138,74,0.2); color: var(--green); }
+  .snk-v.maybe { background: rgba(212,138,58,0.15); color: var(--orange); }
+  .snk-v.nope { background: rgba(196,90,78,0.1); color: var(--red); }
+  .snk-row { display: flex; gap: 6px; margin-top: 5px; }
+  .snk-pro, .snk-con { flex: 1; font-size: 0.68rem; line-height: 1.35; padding: 6px 8px; border-radius: 6px; }
+  .snk-pro { background: rgba(90,138,74,0.06); color: var(--green); border: 1px solid rgba(90,138,74,0.12); }
+  .snk-con { background: rgba(196,90,78,0.05); color: var(--red); border: 1px solid rgba(196,90,78,0.1); }
+  .snk-label { font-weight: 700; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; display: block; }
+  .snk-reco { font-size: 0.7rem; color: var(--text-dim); font-style: italic; padding: 6px 2px 0; line-height: 1.4; }
+
+  .warning { background: rgba(196,90,78,0.1); border: 1px solid rgba(196,90,78,0.25); border-radius: 10px; padding: 12px 14px; margin: 16px 16px 0; display: flex; gap: 10px; align-items: flex-start; }
+  .warning-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .warning-text { font-size: 0.78rem; color: var(--red); line-height: 1.45; }
+  .warning-text strong { color: var(--text); }
+
+  .reset-btn { display: block; margin: 30px auto 0; background: none; border: 1px solid var(--card-border); color: var(--text-dim); font-size: 0.75rem; padding: 8px 20px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* Filter legend */
+  .filter-hint { text-align: center; font-size: 0.68rem; color: var(--text-dim); margin-top: 8px; position: relative; }
+
+  @media (min-width: 600px) {
+    .hero h1 { font-size: 2.8rem; }
+    .section, .timeline, .warning { padding-left: 32px; padding-right: 32px; max-width: 640px; margin-left: auto; margin-right: auto; }
+    .progress-bar { padding: 10px 32px; max-width: 640px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Laguna del Atuel</h1>
+  <div class="subtitle">Trek 2 dias / 1 noche — Abril 2026</div>
+  <div class="route-info">
+    <span class="tag">&#x1F697; <strong>Sominar</strong></span>
+    <span class="tag">&#x26FA; <strong>1 noche</strong></span>
+    <span class="tag">&#x1F97E; <strong>~15 km base</strong></span>
+    <span class="tag">&#x1F3D4;&#xFE0F; <strong>+15 km si laguna</strong></span>
+  </div>
+  <div class="people-bar" id="peopleBar"></div>
+  <div class="filter-hint" id="filterHint">Toca un nombre para filtrar sus items</div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0%</div>
+</div>
+
+<div class="timeline">
+  <h2>Cronograma</h2>
+  <div class="tl-day">
+    <div class="tl-day-label">Viernes — Subida</div>
+    <div class="tl-item"><span class="tl-time">04:30</span><span class="tl-dot"></span><div class="tl-text">Salida de San Rafael <em>— Sanguches + mate en la ruta</em></div></div>
+    <div class="tl-item"><span class="tl-time">09:00</span><span class="tl-dot"></span><div class="tl-text">Llegada a Sominar con la camioneta</div></div>
+    <div class="tl-item"><span class="tl-time">09:30</span><span class="tl-dot"></span><div class="tl-text">Inicio trekking desde la mina <span class="tl-badge km">7.5 km · 3 hs · subida sostenida</span></div></div>
+    <div class="tl-item"><span class="tl-time">12:30</span><span class="tl-dot"></span><div class="tl-text">Llegada a la Vega — Armar campamento</div></div>
+    <div class="tl-item"><span class="tl-time">13:30</span><span class="tl-dot"></span><div class="tl-text">Almuerzo — Sanguches + huevos duros + fruta</div></div>
+    <div class="tl-item"><span class="tl-time">Tarde</span><span class="tl-dot"></span><div class="tl-text">Explorar cascada / nacientes / snacks de media tarde</div></div>
+    <div class="tl-item"><span class="tl-time">19:00</span><span class="tl-dot"></span><div class="tl-text">Cena — Risotto con JetBoil</div></div>
+  </div>
+  <div class="tl-day">
+    <div class="tl-day-label">Sabado — Laguna (opcional) & Bajada</div>
+    <div class="tl-item"><span class="tl-time">07:00</span><span class="tl-dot"></span><div class="tl-text">Desayuno — Mate cocido + huevos duros + galletitas</div></div>
+    <div class="tl-item"><span class="tl-time">07:30</span><span class="tl-dot optional"></span><div class="tl-text">Subida a la Laguna <span class="tl-badge opt">Opcional</span> <span class="tl-badge km">7.5 km · 3.5 hs · mas empinado</span><br><em>— Mochilas livianas, carpas quedan armadas. Evaluar segun energia y clima</em></div></div>
+    <div class="tl-item"><span class="tl-time">11:00</span><span class="tl-dot optional"></span><div class="tl-text">Laguna del Atuel — Fotos / descanso <span class="tl-badge opt">Opcional</span></div></div>
+    <div class="tl-item"><span class="tl-time">13:00</span><span class="tl-dot optional"></span><div class="tl-text">Descenso a la Vega <span class="tl-badge opt">Opcional</span> <span class="tl-badge km">7.5 km · 2.5 hs</span></div></div>
+    <div class="tl-item"><span class="tl-time">15:00</span><span class="tl-dot"></span><div class="tl-text">Desarmar campamento + bajar a Sominar <span class="tl-badge km">7.5 km · 2 hs</span></div></div>
+    <div class="tl-item"><span class="tl-time">17:30</span><span class="tl-dot"></span><div class="tl-text">Llegada a la camioneta — Ropa seca — Vuelta a SR</div></div>
+  </div>
+</div>
+
+<div class="warning">
+  <span class="warning-icon">&#x1F321;&#xFE0F;</span>
+  <div class="warning-text"><strong>Abril en altura:</strong> Espera entre -5°C y 5°C de noche, 8-15°C de dia. Viento fuerte probable. El frio en la Vega pega duro al atardecer.</div>
+</div>
+
+<div id="app"></div>
+
+<!-- Assignment popup -->
+<div class="assign-popup" id="assignPopup" onclick="closePopup(event)">
+  <div class="assign-popup-inner" id="assignPopupInner"></div>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">Resetear checklist</button>
+
+<script>
+const PEOPLE = [
+  { id: 'santi', name: 'Santiago', short: 'Santi', color: '#6a9fd8' },
+  { id: 'vice',  name: 'Vicente',  short: 'Vice',  color: '#d4813a' },
+  { id: 'adri',  name: 'Adriano',  short: 'Adri',  color: '#8ac46a' },
+  { id: 'lauta', name: 'Lautaro',  short: 'Lauta', color: '#c46ab8' },
+  { id: 'fausti',name: 'Faustino', short: 'Fausti',color: '#c4c24e' },
+];
+
+let snackOpen = false;
+let checked = JSON.parse(localStorage.getItem('atuel-checked') || '{}');
+let assignments = JSON.parse(localStorage.getItem('atuel-assign') || '{}');
+let filterPerson = null; // null = show all
+let pendingAssign = null; // {si, ii} currently being assigned
+
+function save() {
+  localStorage.setItem('atuel-checked', JSON.stringify(checked));
+  localStorage.setItem('atuel-assign', JSON.stringify(assignments));
+}
+
+const SNACKS = [
+  { name: "&#x1F34A; Mandarinas", v: "go", vt: "Llevar", pro: "Livianas, se pelan con manos sucias/frias, hidratan, cascara pesa nada", con: "Se congelan si quedan afuera de noche. Poca densidad calorica" },
+  { name: "&#x1F95C; Frutos secos / trail mix", v: "go", vt: "Llevar", pro: "Bomba calorica, pesan poco, no se aplastan, aguantan cualquier temperatura", con: "Dan sed y cero hidratacion. Siempre con agua" },
+  { name: "&#x1F4CA; Barras de granola", v: "go", vt: "Llevar", pro: "Energia rapida, faciles caminando, empaque chico, porcionadas", con: "Las de chocolate se ponen duras con frio. Elegir granola/avena" },
+  { name: "&#x1F347; Uvas", v: "maybe", vt: "Si sobra lugar", pro: "Hidratan bien, faciles de comer de a una", con: "Se aplastan facil, dejan jugo pegajoso en la mochila" },
+  { name: "&#x1F34E; Manzanas / Naranjas", v: "nope", vt: "Deja en casa", pro: "Nutritivas, la manzana aguanta golpes", con: "Pesan mucho para lo que aportan. Naranja necesita cuchillo. Mala relacion peso/beneficio" },
+];
+
+const DATA = [
+  {
+    title: "Campamento", icon: "&#x26FA;",
+    items: [
+      { name: "Carpa", detail: "Verificar estacas, tensores y varillas completas" },
+      { name: "Bolsa de dormir", detail: "Comfort minimo -5°C / Extreme -10°C" },
+      { name: "Aislante o colchoneta", detail: "Inflable o de espuma — imprescindible en abril" },
+      { name: "Funda de vivac o lona", detail: "Debajo de la carpa — protege de rocio y humedad" },
+      { name: "Almohada inflable chica", detail: "80 gramos, dormis 10 veces mejor" },
+    ]
+  },
+  {
+    title: "Cocina", icon: "&#x1F525;",
+    items: [
+      { name: "JetBoil (quemador + jarro)", detail: "Verificar que encienda ANTES de salir" },
+      { name: "Cartucho de gas", qty: "1 lleno", detail: "Para 1 noche alcanza de sobra" },
+      { name: "Encendedor", qty: "x2", detail: "Uno de respaldo en bolsa ziploc" },
+      { name: "Cuchillo o navaja multiuso" },
+      { name: "Cubiertos de trekking", detail: "Cuchara larga para el JetBoil" },
+      { name: "Vaso / taza", detail: "Para mate cocido, cafe o sopa" },
+    ]
+  },
+  {
+    title: "Comida & Agua", icon: "&#x1F37D;&#xFE0F;",
+    hasSnacks: true,
+    items: [
+      { name: "Sanguches para ruta + almuerzo", qty: "Preparar jueves noche", detail: "Pan, fiambre, queso — en conservadora en la camioneta" },
+      { name: "Huevos duros", qty: "3-4 por persona", detail: "Hervir jueves noche. Almuerzo viernes + desayuno sabado" },
+      { name: "Risotto / arroz pre-cocinado", qty: "x2 paquetes min.", detail: "Cena viernes — solo hervir con agua en el JetBoil" },
+      { name: "Mate cocido / cafe / te", qty: "4-5 sobres pp", detail: "Desayuno sabado + noche viernes" },
+      { name: "Galletitas / crackers", detail: "Acompanar desayuno sabado con huevos" },
+      { name: "Chocolate o alfajores", detail: "Calorias densas y moral alta" },
+      { name: "Botellas de agua", qty: "2L por persona min.", detail: "Recargas en la Vega si hay naciente clara" },
+      { name: "Pastillas potabilizadoras", detail: "Para cargar agua de naciente" },
+      { id: "snack-trigger", name: "&#x1F34A; Snacks de media tarde", detail: "Toca para ver opciones con pros y contras", isSnackTrigger: true },
+      { name: "Mandarinas", qty: "4-5 por persona", detail: "Livianas, hidratan, se pelan facil" },
+      { name: "Frutos secos / trail mix", qty: "200g por persona", detail: "Energia densa para caminata" },
+      { name: "Barras de cereal / granola", qty: "4-5 por persona", detail: "Preferir granola — chocolate se parte con frio" },
+    ]
+  },
+  {
+    title: "Ropa — Capas", icon: "&#x1F9E5;",
+    items: [
+      { name: "Capa base termica", detail: "Calza + remera manga larga (merino o sintetica)" },
+      { name: "Polar o softshell mid-layer", detail: "Abrigo principal para la caminata" },
+      { name: "Campera rompevientos / impermeable", detail: "Capa exterior — el viento en la Vega es helado" },
+      { name: "Campera de pluma / puffy", detail: "Para el campamento a la noche" },
+      { name: "Pantalon trekking", detail: "Secado rapido, no jean" },
+      { name: "Calza termica para dormir", detail: "Seca, solo para la bolsa" },
+      { name: "Medias de trekking", qty: "x2 pares", detail: "Un par limpio y seco para dormir" },
+      { name: "Gorro de lana + buff", detail: "Imprescindible en abril" },
+      { name: "Guantes finos", detail: "Para la caminata temprano y la noche" },
+      { name: "Borcegos / botas de trekking", detail: "Probados y ablandados" },
+      { name: "Ropa seca para la camioneta", detail: "DEJAR EN CAMIONETA: remera + pantalon + medias" },
+    ]
+  },
+  {
+    title: "Botiquin", icon: "&#x1F3E5;",
+    items: [
+      { name: "Ibuprofeno 400mg", qty: "blister" },
+      { name: "Paracetamol", qty: "blister" },
+      { name: "Vendas elasticas", qty: "x2", detail: "Para tobillos o rodillas" },
+      { name: "Curitas variadas + gasas", detail: "Ampollas y cortes menores" },
+      { name: "Tape deportivo", detail: "Tapearse los pies ANTES de salir" },
+      { name: "Alcohol en gel", detail: "Higiene manos antes de comer" },
+      { name: "Protector solar SPF50+", detail: "La altura quema aunque este nublado" },
+      { name: "Protector labial", detail: "Viento y frio parten los labios" },
+      { name: "Antihistaminico", detail: "Loratadina o similar" },
+    ]
+  },
+  {
+    title: "Navegacion & Seguridad", icon: "&#x1F9ED;",
+    items: [
+      { name: "Celular cargado al 100%", detail: "Modo avion para ahorrar bateria" },
+      { name: "Powerbank cargado", detail: "Minimo 10.000 mAh" },
+      { name: "Cable de carga", detail: "Clasico olvidarlo — chequea que funcione" },
+      { name: "Mapa offline descargado", detail: "Google Maps o Wikiloc del track" },
+      { name: "Linterna frontal + pilas", detail: "IMPRESCINDIBLE — oscurece 18:30" },
+      { name: "Silbato de emergencia", detail: "Pesa nada, puede salvarte la vida" },
+      { name: "DNI y datos de emergencia", detail: "Avisar a alguien ruta y horarios" },
+    ]
+  },
+  {
+    title: "Mochila & Extras", icon: "&#x1F392;",
+    items: [
+      { name: "Mochila 40-55L", detail: "Con cinturon de cadera ajustado" },
+      { name: "Bolsas ziploc grandes", qty: "x5", detail: "Ropa seca, basura, electronica, comida" },
+      { name: "Bolsas de residuos", qty: "x2", detail: "Bajan con TODA la basura" },
+      { name: "Bastones de trekking", detail: "Salvan las rodillas en la bajada" },
+      { name: "Papel higienico + bolsa ziploc", detail: "Traer de vuelta — nada queda en la montana" },
+      { name: "Lentes de sol", detail: "UV fuerte en altura" },
+      { name: "Toallita de secado rapido", detail: "Chiquita — cara y manos" },
+      { name: "Termo para mate de ruta", detail: "Agua caliente para el viaje" },
+    ]
+  }
+];
+
+function toggleSnack() {
+  snackOpen = !snackOpen;
+  document.getElementById('snackPanel').classList.toggle('open', snackOpen);
+  document.getElementById('snackChevron').classList.toggle('open', snackOpen);
+}
+
+function toggle(si, ii, e) {
+  e.stopPropagation();
+  const key = `${si}-${ii}`;
+  checked[key] = !checked[key];
+  save();
+  render();
+}
+
+function openAssign(si, ii, e) {
+  e.stopPropagation();
+  pendingAssign = { si, ii };
+  const popup = document.getElementById('assignPopup');
+  const inner = document.getElementById('assignPopupInner');
+  const key = `${si}-${ii}`;
+  const current = assignments[key];
+  const itemName = DATA[si].items[ii].name;
+
+  let h = `<div class="assign-popup-title">${itemName}</div>`;
+  PEOPLE.forEach(p => {
+    const sel = current === p.id ? ' style="background:rgba(255,255,255,0.08)"' : '';
+    h += `<button class="assign-option"${sel} onclick="assignTo('${p.id}')">
+      <span class="adot" style="background:${p.color}"></span>${p.name}${current === p.id ? ' ✓' : ''}
+    </button>`;
+  });
+  if (current) {
+    h += `<button class="assign-option remove" onclick="assignTo(null)">Sacar asignacion</button>`;
+  }
+  inner.innerHTML = h;
+  popup.classList.add('show');
+}
+
+function assignTo(personId) {
+  if (!pendingAssign) return;
+  const key = `${pendingAssign.si}-${pendingAssign.ii}`;
+  if (personId) {
+    assignments[key] = personId;
+  } else {
+    delete assignments[key];
+  }
+  save();
+  pendingAssign = null;
+  document.getElementById('assignPopup').classList.remove('show');
+  render();
+}
+
+function closePopup(e) {
+  if (e.target === document.getElementById('assignPopup')) {
+    pendingAssign = null;
+    document.getElementById('assignPopup').classList.remove('show');
+  }
+}
+
+function toggleFilter(personId) {
+  filterPerson = filterPerson === personId ? null : personId;
+  renderPeopleBar();
+  render();
+}
+
+function resetAll() {
+  if (confirm('Resetear toda la checklist? (items + asignaciones)')) {
+    checked = {};
+    assignments = {};
+    snackOpen = false;
+    filterPerson = null;
+    save();
+    renderPeopleBar();
+    render();
+  }
+}
+
+function renderPeopleBar() {
+  const bar = document.getElementById('peopleBar');
+  const hint = document.getElementById('filterHint');
+  let h = '';
+  PEOPLE.forEach(p => {
+    const count = Object.values(assignments).filter(a => a === p.id).length;
+    const active = filterPerson === null || filterPerson === p.id;
+    h += `<div class="person-chip ${active ? 'active' : 'inactive'}"
+          style="border-color:${p.color}40; background:${p.color}15; color:${p.color}"
+          onclick="toggleFilter('${p.id}')">
+      <span class="dot" style="background:${p.color}"></span>${p.short}${count > 0 ? ` (${count})` : ''}
+    </div>`;
+  });
+  bar.innerHTML = h;
+  hint.textContent = filterPerson
+    ? `Mostrando items de ${PEOPLE.find(p => p.id === filterPerson).name} — toca de nuevo para ver todos`
+    : 'Toca un nombre para filtrar sus items';
+}
+
+function renderSnackPanel() {
+  let h = '<div class="snack-inner">';
+  SNACKS.forEach(s => {
+    h += `<div class="snk">
+      <div class="snk-top"><span class="snk-name">${s.name}</span><span class="snk-v ${s.v}">${s.vt}</span></div>
+      <div class="snk-row">
+        <div class="snk-pro"><span class="snk-label">Pros</span>${s.pro}</div>
+        <div class="snk-con"><span class="snk-label">Contras</span>${s.con}</div>
+      </div>
+    </div>`;
+  });
+  h += '<div class="snk-reco">Recomendacion: mandarinas + frutos secos + barras de granola. Hidratacion, calorias densas y energia rapida sin peso al pedo.</div>';
+  h += '</div>';
+  return h;
+}
+
+const checkSvg = `<svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 7 5.5 10.5 11.5 3.5"/></svg>`;
+
+function renderAssignBtn(si, ii) {
+  const key = `${si}-${ii}`;
+  const pid = assignments[key];
+  if (pid) {
+    const p = PEOPLE.find(x => x.id === pid);
+    return `<button class="assign-btn assigned" style="border-color:${p.color}50;color:${p.color};background:${p.color}12" onclick="openAssign(${si},${ii},event)">
+      <span class="adot" style="background:${p.color}"></span>${p.short}
+    </button>`;
+  }
+  return `<button class="assign-btn" onclick="openAssign(${si},${ii},event)">+ Asignar</button>`;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  let totalItems = 0, totalChecked = 0;
+  let html = '';
+
+  DATA.forEach((section, si) => {
+    let sc = 0;
+    let checkableCount = 0;
+    let visibleCount = 0;
+    section.items.forEach((item, ii) => {
+      if (item.isSnackTrigger) return;
+      totalItems++;
+      checkableCount++;
+      if (checked[`${si}-${ii}`]) { totalChecked++; sc++; }
+    });
+    const allDone = sc === checkableCount;
+
+    // Check if any items in this section match filter
+    let sectionHasVisible = false;
+    if (!filterPerson) {
+      sectionHasVisible = true;
+    } else {
+      section.items.forEach((item, ii) => {
+        if (item.isSnackTrigger) return;
+        const key = `${si}-${ii}`;
+        if (assignments[key] === filterPerson || !assignments[key]) sectionHasVisible = true;
+      });
+    }
+
+    if (!sectionHasVisible) return;
+
+    html += `<div class="section">
+      <div class="section-header">
+        <h2><span class="icon">${section.icon}</span> ${section.title}</h2>
+        <span class="section-count ${allDone ? 'done' : ''}">${sc}/${checkableCount}</span>
+      </div>
+      <div class="items">`;
+
+    section.items.forEach((item, ii) => {
+      if (item.isSnackTrigger) {
+        if (!filterPerson) {
+          html += `<div class="item snack-trigger" onclick="toggleSnack()" style="cursor:pointer">
+            <div style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:1rem;">&#x1F34A;</div>
+            <div class="item-content">
+              <div class="item-name" style="color:var(--orange);font-weight:600">Snacks de media tarde</div>
+              <div class="item-detail">Toca para ver opciones con pros y contras</div>
+            </div>
+            <div class="snack-chevron ${snackOpen ? 'open' : ''}" id="snackChevron">&#x25BC;</div>
+          </div>
+          <div class="snack-panel ${snackOpen ? 'open' : ''}" id="snackPanel">${renderSnackPanel()}</div>`;
+        }
+        return;
+      }
+
+      // Filter: show if no filter, or if assigned to filtered person, or unassigned
+      const key = `${si}-${ii}`;
+      if (filterPerson && assignments[key] && assignments[key] !== filterPerson) return;
+
+      const ck = checked[key];
+      html += `<div class="item ${ck ? 'checked' : ''}" onclick="toggle(${si},${ii},event)">
+        <div class="checkbox">${checkSvg}</div>
+        <div class="item-content">
+          <div class="item-name">${item.name}</div>
+          ${item.detail ? `<div class="item-detail">${item.detail}</div>` : ''}
+          <div class="item-meta">
+            ${item.qty ? `<span class="item-qty">${item.qty}</span>` : ''}
+            ${renderAssignBtn(si, ii)}
+          </div>
+        </div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  app.innerHTML = html;
+  const pct = totalItems > 0 ? Math.round((totalChecked / totalItems) * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = pct + '%';
+}
+
+renderPeopleBar();
+render();
+</script>
+</body>
+</html>
